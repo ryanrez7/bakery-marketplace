@@ -75,6 +75,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasRole('outlet');
     }
 
+    public function isuser(): bool
+    {
+        return $this->hasRole('user');
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active';
@@ -84,6 +89,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     return match ($this->role) {
         'admin' => '/admin/dashboard',
         'outlet' => '/outlet/dashboard',
+        'user' => '/dashboard',
         default => '/dashboard',
     };
 }
