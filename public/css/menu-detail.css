@@ -1,0 +1,133 @@
+:root {
+  --bg-card: #d4cfcd;
+  --text-dark: #3b332f;
+  --line: #8f857e;
+  --nav-dark: #3f352f;
+  --stock-green: #6b8e6b;
+}
+
+.detail-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 28px 32px 36px;
+}
+
+/* ===== Bagian Atas: Foto + Info Utama ===== */
+.detail-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.detail-media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.detail-img {
+  width: 240px;
+  height: 240px;
+  object-fit: cover;
+  border-radius: 18px;
+  background: #b9afa8;
+}
+
+/* Kontrol < 1 > di bawah foto */
+.detail-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ctrl-btn,
+.ctrl-count {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--nav-dark);
+  color: #f1ece8;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+}
+
+.ctrl-btn {
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.ctrl-btn:hover {
+  filter: brightness(1.25);
+}
+
+/* Info Produk di Samping Foto */
+.detail-info {
+  flex: 1;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.detail-title {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-dark);
+}
+
+.detail-price {
+  margin-top: 8px;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text-dark);
+}
+
+.detail-stock {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--stock-green);
+}
+
+.detail-shop {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #5f5650;
+}
+
+/* ===== Garis Pembatas & Deskripsi ===== */
+.detail-divider {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 24px 0 20px;
+}
+
+.detail-desc {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text-dark);
+  white-space: pre-line;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 680px) {
+  .detail-card {
+    padding: 20px 18px 28px;
+  }
+
+  .detail-top {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .detail-img {
+    width: 200px;
+    height: 200px;
+  }
+}

@@ -53,6 +53,19 @@
   color: #3b332f;
 }
 
+.item-stock {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #3b332f;
+}
+
+@media (max-width: 480px) {
+  .item-stock {
+    font-size: 12px;
+  }
+}
+
 .item-address {
   margin-top: 4px;
   font-size: 13px;
