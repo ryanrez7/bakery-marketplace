@@ -12,7 +12,6 @@ return new class extends Migration
             if (! Schema::hasColumn('users', 'bakery_id')) {
                 $table->foreignId('bakery_id')
                     ->nullable()
-                    ->after('status')
                     ->constrained('bakeries')
                     ->nullOnDelete();
             }
