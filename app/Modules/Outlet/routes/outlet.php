@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Outlet\Http\Livewire\PayoutManager;
 use App\Modules\Outlet\Http\Livewire\ProductManager;
 use App\Modules\Outlet\Http\Livewire\QrRedemptionScanner;
 use App\Support\Routing\PortalRoutes;
@@ -16,5 +17,8 @@ PortalRoutes::outlet(function () {
 
         // Fitur 2: Katalog & Sakelar Stok
         Route::get('/products', ProductManager::class)->name('products');
+
+        // Fitur 3: Keuangan & Payout
+        Route::get('/payouts', PayoutManager::class)->name('payouts');
     });
 });
