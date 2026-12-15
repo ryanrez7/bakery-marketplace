@@ -21,7 +21,9 @@
                 </a>
             </li>
             <li>
-                <a href="#">Keranjang</a>
+                <a href="{{ route('cart.index') }}" class="{{ request()->routeIs('cart.*') ? 'active' : '' }}">
+                    Keranjang
+                </a>
             </li>
             <li>
                 <a href="#">Pesanan Saya</a>

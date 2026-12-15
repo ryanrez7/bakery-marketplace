@@ -23,4 +23,11 @@ class MenuController extends Controller
 
         return view('user::menus', compact('menus', 'search'));
     }
+
+   public function show($id)
+   {
+    $menu = Menu::with('toko')->findOrFail($id);
+
+    return view('user::menu-detail', compact('menu'));
+   }
 }

@@ -1,0 +1,189 @@
+/* ===== Khusus halaman Keranjang ===== */
+:root {
+  --bg-card: #d4cfcd;
+  --text-dark: #3b332f;
+  --line: #8f857e;
+  --nav-dark: #3f352f;
+}
+
+.cart-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 24px 28px 30px;
+}
+
+.cart-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+}
+
+.cart-alert {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e6dfd9;
+  color: var(--text-dark);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+/* ===== Daftar Item Keranjang ===== */
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-img {
+  width: 104px;
+  height: 104px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #b9afa8;
+}
+
+.cart-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-name {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-dark);
+}
+
+.cart-shop {
+  font-size: 13px;
+  color: #5f5650;
+  margin-top: 2px;
+}
+
+.cart-price {
+  font-size: 15px;
+  color: var(--text-dark);
+  margin-top: 6px;
+}
+
+/* ===== Aksi Jumlah & Hapus ===== */
+.cart-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.qty-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--nav-dark);
+  color: #f1ece8;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qty-btn:hover {
+  filter: brightness(1.25);
+}
+
+.qty-val {
+  min-width: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-dark);
+}
+
+.btn-remove {
+  border: none;
+  background: transparent;
+  color: #7c3f2b;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* ===== Ringkasan Bawah ===== */
+.cart-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.cart-total-label {
+  font-size: 13px;
+  color: #5f5650;
+}
+
+.cart-total-value {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-dark);
+  margin-top: 2px;
+}
+
+.btn-checkout {
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: none;
+  background: var(--nav-dark);
+  color: #f1ece8;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-checkout:hover {
+  filter: brightness(1.25);
+}
+
+.cart-empty {
+  padding: 28px 0 12px;
+  font-size: 14px;
+  color: #5f5650;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 680px) {
+  .cart-card {
+    padding: 18px 16px 24px;
+  }
+
+  .cart-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cart-actions {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cart-summary {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-checkout {
+    text-align: center;
+  }
+}

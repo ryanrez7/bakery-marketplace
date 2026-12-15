@@ -1,0 +1,211 @@
+
+/* ===== Khusus Halaman Checkout ===== */
+
+:root {
+  --checkout-bg: #d4cfcd;
+  --checkout-text: #3b332f;
+  --checkout-line: #8f857e;
+  --checkout-dark: #3f352f;
+  --checkout-muted: #756b64;
+}
+
+/* ===== Halaman Utama ===== */
+
+.checkout-page {
+  padding-bottom: 35px;
+}
+
+.checkout-title {
+  font-size: 23px;
+  font-weight: 500;
+  color: var(--checkout-text);
+  margin-bottom: 22px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--checkout-text);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* ===== Card Checkout ===== */
+
+.checkout-card {
+  background: var(--checkout-bg);
+  border-radius: 14px;
+  padding: 25px 30px;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--checkout-text);
+  margin-bottom: 18px;
+}
+
+/* ===== Informasi Toko ===== */
+
+.store-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--checkout-text);
+  margin-bottom: 10px;
+}
+
+/* ===== Daftar Produk ===== */
+
+.product-list {
+  border-top: 1px solid var(--checkout-line);
+}
+
+.checkout-product {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--checkout-line);
+}
+
+.product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--checkout-text);
+}
+
+.product-detail {
+  font-size: 12px;
+  color: var(--checkout-muted);
+  margin-top: 5px;
+}
+
+.product-subtotal {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--checkout-text);
+  white-space: nowrap;
+}
+
+/* ===== Total Pembayaran ===== */
+
+.checkout-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--checkout-text);
+}
+
+/* ===== Form Penerima & Jadwal ===== */
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--checkout-text);
+  margin-bottom: 8px;
+}
+
+.form-group input {
+  width: 100%;
+  height: 43px;
+  padding: 0 13px;
+  border: 1px solid var(--checkout-line);
+  border-radius: 8px;
+  background: #f5f2ef;
+  color: var(--checkout-text);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--checkout-dark);
+}
+
+/* ===== Tombol Konfirmasi ===== */
+
+.btn-confirm {
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: 999px;
+  background: var(--checkout-dark);
+  color: #f1ece8;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.btn-confirm:hover {
+  filter: brightness(1.25);
+}
+
+/* ===== Pesan Validasi ===== */
+
+.checkout-alert {
+  background: #ead5d0;
+  border: 1px solid #c99b91;
+  color: #713f36;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+
+/* ===== Responsive ===== */
+
+@media (max-width: 680px) {
+  .checkout-page {
+    padding-bottom: 25px;
+  }
+
+  .checkout-title {
+    font-size: 20px;
+  }
+
+  .checkout-card {
+    padding: 20px 18px;
+  }
+
+  .checkout-product {
+    align-items: flex-start;
+  }
+
+  .product-name {
+    font-size: 13px;
+  }
+
+  .product-subtotal {
+    font-size: 13px;
+  }
+
+  .checkout-total {
+    font-size: 14px;
+  }
+}

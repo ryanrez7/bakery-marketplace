@@ -1,3 +1,4 @@
+/* ===== Khusus halaman Detail Menu ===== */
 :root {
   --bg-card: #d4cfcd;
   --text-dark: #3b332f;
@@ -34,12 +35,42 @@
   background: #b9afa8;
 }
 
-/* Kontrol < 1 > di bawah foto */
+/* Kontrol < 1 > + Tombol Keranjang di bawah foto */
 .detail-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin-top: 16px;
+}
+
+.detail-controls form {
+  margin: 0;
+}
+
+.btn-cart {
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--nav-dark);
+  color: #f1ece8;
+  font-size: 13px;
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.2s;
+}
+
+.btn-cart:hover {
+  filter: brightness(1.25);
+}
+
+.btn-cart:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .ctrl-btn,
@@ -129,5 +160,9 @@
   .detail-img {
     width: 200px;
     height: 200px;
+  }
+
+  .detail-controls {
+    justify-content: center;
   }
 }
