@@ -2,7 +2,6 @@
 
 namespace App\Modules\Admin;
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AdminServiceProvider extends ServiceProvider
@@ -11,9 +10,6 @@ class AdminServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/resources/views', 'admin');
 
-        Route::middleware(['web', 'auth', 'role:admin'])
-            ->prefix('admin')
-            ->name('admin.')
-            ->group(__DIR__.'/routes/admin.php');
+        $this->loadRoutesFrom(__DIR__.'/routes/admin.php');
     }
 }
