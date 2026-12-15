@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Outlet\Http\Livewire\QrRedemptionScanner;
 use App\Support\Routing\PortalRoutes;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,9 @@ PortalRoutes::outlet(function () {
             return view('outlet::dashboard');
         })->name('dashboard');
 
-        // Rute fitur ditambahkan per branch fitur.
+        // Fitur 1: Pemindai QR Kasir
+        Route::get('/scan', QrRedemptionScanner::class)->name('scan');
+
+        // Fitur 2-4 ditambahkan di sini pada branch masing-masing.
     });
 });
