@@ -25,8 +25,39 @@
     @include('user::components.searchbar', ['actionRoute' => route('menus.index')])
 
     <section class="section">
+      
       <div class="section-head">
-        <h1 class="section-title">Pilihan Menu</h1>
+          <h1 class="section-title">Pilihan Menu</h1>
+
+          <form action="{{ route('menus.index') }}" method="GET" class="sort-form">
+
+              @if(request('search'))
+                  <input type="hidden" name="search" value="{{ request('search') }}">
+              @endif
+
+              <select name="sort" onchange="this.form.submit()" class="sort-select">
+                  <option value="terbaru" {{ $sort == 'terbaru' ? 'selected' : '' }}>
+                      Terbaru
+                  </option>
+
+                  <option value="terlama" {{ $sort == 'terlama' ? 'selected' : '' }}>
+                      Terlama
+                  </option>
+
+                  <option value="terlaris" {{ $sort == 'terlaris' ? 'selected' : '' }}>
+                      Terlaris
+                  </option>
+
+                  <option value="termahal" {{ $sort == 'termahal' ? 'selected' : '' }}>
+                      Harga Tertinggi
+                  </option>
+
+                  <option value="termurah" {{ $sort == 'termurah' ? 'selected' : '' }}>
+                      Harga Terendah
+                  </option>
+              </select>
+
+          </form>
       </div>
 
       <div class="list">
@@ -36,7 +67,7 @@
           <a href="{{ route('menus.show', $menu->id) }}" class="item">
 
             <img
-              src="{{ $menu->image ? asset('storage/' . $menu->image) : asset('images/soft-cookies.jpg') }}"
+              src="{{ asset('images/menus/menu-' . (($menus->currentPage() - 1) * $menus->perPage() + $loop->iteration) . '.jpg') }}"
               alt="{{ $menu->nama_produk }}"
               class="item-img"
             >

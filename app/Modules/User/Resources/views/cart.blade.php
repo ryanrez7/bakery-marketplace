@@ -1,7 +1,5 @@
-
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,11 +19,12 @@
     @include('user::components.sidebar')
 
     <main class="main">
-        @include('user::components.searchbar', ['actionRoute' => route('menus.index')])
-
-        <section class="cart-card">
+        <!-- @include('user::components.searchbar', ['actionRoute' => route('menus.index')]) -->
+         
+        {{-- halaman keranjang --}}
+        <section class="cart-card"> 
             <h1 class="cart-title">Keranjang</h1>
-
+            {{--notifikasi--}}
             @if(session('success'))
                 <div class="cart-alert">{{ session('success') }}</div>
             @endif
@@ -34,15 +33,16 @@
                 <div class="cart-alert">{{ session('error') }}</div>
             @endif
 
-            @if(count($cart) > 0)
+            @if(count($cart) > 0) {{--memeriksa keranjang memiliki produk. kalo > 0, menampilkan daftar produk--}}
 
-                {{-- FORM CHECKOUT --}}
+                {{--form checkout--}}
                 <form action="{{ route('checkout.index') }}" method="POST" id="checkout-form">
                     @csrf
                 </form>
 
                 <div class="cart-select-all">
                     <label>
+                        {{--memilih produk--}}
                         <input type="checkbox" id="select-all">
                         Pilih Semua Produk dari Toko yang Sama
                     </label>
@@ -50,10 +50,11 @@
 
                 <div id="selection-message" class="cart-alert" style="display: none;"></div>
 
+                {{--mengulang $cart menanmpilkan nama produk, harga, jumlah, subtotal--}}
                 @foreach($cart as $id => $item)
                     <div class="cart-item">
-
-                        {{-- CHECKBOX PRODUK --}}
+                        
+                        {{-- memilih produk yang ingin di check out--}}
                         <input
                             type="checkbox"
                             name="produk_dipilih[]"
@@ -65,9 +66,9 @@
                         >
 
                         <img
-                            src="{{ !empty($item['image']) ? asset('storage/' . $item['image']) : asset('images/soft-cookies.jpg') }}"
+                            src="{{ asset('images/menus/menu-' . $item['id'] . '.jpg') }}"
                             alt="{{ $item['nama_produk'] }}"
-                            class="cart-img"
+                            class="item-img"
                         >
 
                         <div class="cart-info">
@@ -91,7 +92,7 @@
 
                         <div class="cart-actions">
 
-                            {{-- FORM UPDATE JUMLAH --}}
+                            {{-- form up jumlah --}}
                             <form
                                 action="{{ route('cart.update', $id) }}"
                                 method="POST"
@@ -111,7 +112,7 @@
                                 </button>
                             </form>
 
-                            {{-- FORM HAPUS --}}
+                            {{-- form hapus --}}
                             <form action="{{ route('cart.destroy', $id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
@@ -143,10 +144,11 @@
                         id="checkout-button"
                         disabled
                     >
-                        Lanjut Checkout
+                    Lanjut Checkout
                     </button>
                 </div>
 
+            {{-- kalo keranjang kosong klo kosong memilih produk --}}
             @else
                 <div class="cart-empty">
                     Keranjangmu masih kosong.

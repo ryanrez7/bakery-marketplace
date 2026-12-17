@@ -27,12 +27,15 @@
   flex-shrink: 0;
 }
 
-.detail-img {
+.detail-media .item-img {
+  display: block;
   width: 240px;
   height: 240px;
+  max-width: 100%;
   object-fit: cover;
   border-radius: 18px;
   background: #b9afa8;
+  flex-shrink: 0;
 }
 
 /* Kontrol < 1 > + Tombol Keranjang di bawah foto */
@@ -157,11 +160,11 @@
     gap: 18px;
   }
 
-  .detail-img {
-    width: 200px;
-    height: 200px;
+  .detail-media .item-img {
+  width: 200px;
+  height: 200px;
   }
-
+  
   .detail-controls {
     justify-content: center;
   }

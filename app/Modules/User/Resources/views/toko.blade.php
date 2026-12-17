@@ -30,12 +30,12 @@
 
       <div class="list">
 
-        @forelse($tokos as $toko)
+        @forelse($tokos as $index => $toko)
 
           <a href="{{ route('stores.show', $toko->id) }}" class="item">
 
             <img
-              src="{{ asset('images/soft-cookies.jpg') }}"
+              src="{{ asset('images/stores/store-' . (($tokos->currentPage() - 1) * $tokos->perPage() + $loop->iteration) . '.jpg') }}"
               alt="{{ $toko->nama_toko }}"
               class="item-img"
             >

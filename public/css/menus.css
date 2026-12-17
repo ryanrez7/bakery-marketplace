@@ -73,6 +73,51 @@
   color: #3b332f;
 }
 
+
+/* ===== Sorting Dropdown ===== */
+.sort-form {
+  display: flex;
+  align-items: center;
+}
+
+.sort-select {
+  min-width: 170px;
+  padding: 10px 35px 10px 14px;
+  border: 1px solid #8f857e;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #3f352f;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sort-select:hover {
+  border-color: #a67c52;
+}
+
+.sort-select:focus {
+  border-color: #a67c52;
+  box-shadow: 0 0 0 3px rgba(166, 124, 82, 0.12);
+}
+
+.sort-select option {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  color: #3f352f;
+  background-color: #fff;
+}
+
+@media (max-width: 480px) {
+  .sort-select {
+    min-width: 150px;
+    font-size: 12px;
+  }
+}
+
+
 /* ===== Pagination ===== */
 .pagination {
   display: flex;

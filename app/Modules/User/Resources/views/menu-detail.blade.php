@@ -29,10 +29,10 @@
         <!-- Kiri: Foto & Tombol Jumlah -->
         <div class="detail-media">
           <img
-            src="{{ $menu->image ? asset('storage/' . $menu->image) : asset('images/soft-cookies.jpg') }}"
-            alt="{{ $menu->nama_produk }}"
-            class="detail-img"
-          >
+    src="{{ asset('images/menus/' . $menu->gambar) }}"
+    alt="{{ $menu->nama_produk }}"
+    class="item-img"
+>
 
           <div class="detail-controls">
             <form action="{{ route('cart.store') }}" method="POST" id="add-to-cart-form">

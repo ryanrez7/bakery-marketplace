@@ -38,7 +38,7 @@ class UserDashboardController extends Controller
         // 2. Ambil data toko untuk bagian bawah dashboard
         $stores = DB::table('toko')
             ->select('id', 'nama_toko as name')
-            ->limit(8)
+            ->limit(4)
             ->get();
 
         // 3. Kirim kedua variabel ke view dashboard

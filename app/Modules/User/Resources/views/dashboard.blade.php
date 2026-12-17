@@ -20,14 +20,6 @@
 
   @include('user::components.searchbar', ['actionRoute' => route('dashboard')])
 
-    <!-- <form class="search" role="search" action="{{ route('dashboard') }}" method="GET">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
-      </svg>
-      <input type="search" name="search" value="{{ request('search') }}" placeholder="Search..." aria-label="Cari">
-    </form> -->
-
     <section class="section">
       <div class="section-head">
         <h2 class="section-title">Pilihan Menu</h2>
@@ -41,13 +33,20 @@
       </div>
 
       <div class="grid">
-        @forelse($menus as $menu)
-          <a href="{{ route('menus.show', $menu->id) }}" class="card">
-            <img src="{{ asset('images/default-menu.jpg') }}" alt="{{ $menu->name }}" class="card-img">
-            <h3 class="card-name">{{ $menu->name }}</h3>
-            <p class="card-price">Rp. {{ number_format($menu->price, 0, ',', '.') }}</p>
-            <p class="card-shop">{{ $menu->store->name ?? 'Toko' }}</p>
-          </a>
+        @forelse($menus as $index => $menu)
+    <a href="{{ route('menus.show', $menu->id) }}" class="card">
+
+        <img
+            src="{{ asset('images/menus/' . $menu->image) }}"
+            alt="{{ $menu->name }}"
+            class="card-img"
+        >
+
+        <h3 class="card-name">{{ $menu->name }}</h3>
+        <p class="card-price">Rp. {{ number_format($menu->price, 0, ',', '.') }}</p>
+        <p class="card-shop">{{ $menu->store_name ?? 'Toko' }}</p>
+
+    </a>
         @empty
           <div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: #777; font-style: italic;">
             Belum ada menu atau produk dari outlet saat ini.
@@ -70,9 +69,13 @@
       </div>
 
       <div class="grid">
-        @forelse($stores as $store)
+        @forelse($stores as $index => $store)
           <a href="{{ route('stores.show', $store->id) }}" class="card">
-            <img src="{{ asset('images/default-store.jpg') }}" alt="{{ $store->name }}" class="card-img">
+            <img
+              src="{{ asset('images/stores/store-' . $store->id . '.jpg') }}"
+              alt="{{ $store->name }}"
+              class="card-img"
+            >
             <h3 class="card-name">{{ $store->name }}</h3>
           </a>
         @empty

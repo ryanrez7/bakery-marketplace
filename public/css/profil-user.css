@@ -1,0 +1,10 @@
+.profile-body { padding: 24px; }
+.profile-form { max-width: 480px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 32px; }
+.profile-form h2 { margin: 0 0 8px; font-size: 18px; font-weight: 500; }
+.profile-form label { font-size: 13px; }
+.profile-form input { padding: 10px 14px; border: 1px solid #b9b0aa; border-radius: 8px; font: inherit; font-size: 14px; background: #fff; margin-bottom: 8px; }
+.profile-body button { align-self: flex-start; padding: 8px 24px; border: 0; border-radius: 999px; background: #403833; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.profile-body button.logout { background: #8a3b32; }
+.alert { max-width: 480px; padding: 10px 14px; border-radius: 8px; font-size: 13px; }
+.alert.success { background: #dcefd9; color: #24551d; }
+.alert.error { background: #f6dcd8; color: #7a261c; }

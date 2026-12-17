@@ -1,0 +1,30 @@
+/* Sidebar dari sidebar-user.css. Sesuaikan margin-left kalau .main tertimpa/terlalu jauh. */
+body { margin: 0; background: #d9d9d9; font-family: 'Poppins', sans-serif; color: #2f2a27; }
+
+.main { margin-left: 250px; padding: 24px; box-sizing: border-box; }
+
+@media (max-width: 480px) {
+  .sort-select {
+    min-width: 150px;
+    font-size: 12px;
+  }
+}
+
+.order-box { background: #d3cfce; border-radius: 10px; overflow: hidden; min-height: 480px; }
+
+.order-header { padding: 14px 24px; background: linear-gradient(90deg, #b9b0aa, #55504d); }
+.order-header h1 { margin: 0; font-size: 18px; font-weight: 500; }
+
+.order-body { padding: 12px 12px 32px; }
+
+.order-tabs { display: flex; flex-wrap: wrap; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #6f6863; }
+.tab { padding: 6px 18px; border-radius: 999px; background: #eee; color: #2f2a27; font-size: 12px; text-decoration: none; }
+.tab.active { background: #403833; color: #fff; }
+
+.order-item { display: flex; gap: 8px; padding: 12px 0; border-bottom: 1px solid #6f6863; }
+.order-img { width: 94px; height: 94px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+.order-info h2 { margin: 0; font-size: 16px; font-weight: 400; }
+.order-info p { margin: 2px 0; font-size: 11px; }
+.order-info .order-price { font-size: 18px; }
+
+.order-empty { text-align: center; color: #777; font-style: italic; }

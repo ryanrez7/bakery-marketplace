@@ -6,7 +6,7 @@
     <nav class="sidebar-menu">
         <ul>
             <li>
-                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('user.dashboard', 'dashboard') ? 'active' : '' }}">
                     Dashboard
                 </a>
             </li>
@@ -26,10 +26,14 @@
                 </a>
             </li>
             <li>
-                <a href="#">Pesanan Saya</a>
+                <a href="{{ route('orders.index') }}" class="{{ request()->routeIs('orders.*') ? 'active' : '' }}">
+                    Pesanan Saya
+                </a>
             </li>
             <li>
-                <a href="#">Profil</a>
+                <a href="{{ route('profile.index') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                    Profil
+                </a>
             </li>
         </ul>
     </nav>

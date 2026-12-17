@@ -23,7 +23,7 @@
 
   <main class="main">
 
-    @include('user::components.searchbar', ['actionRoute' => route('menus.index')])
+    <!-- @include('user::components.searchbar', ['actionRoute' => route('menus.index')]) -->
 
     <section class="checkout-page">
 

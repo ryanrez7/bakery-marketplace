@@ -1,0 +1,152 @@
+
+.payment-page {
+    padding: 30px 40px;
+    font-family: 'Poppins', sans-serif;
+    color: #3b332f;
+}
+
+.back-link {
+    color: #8f857e;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.payment-title {
+    font-size: 27px;
+    margin: 20px 0 5px;
+}
+
+.payment-subtitle {
+    color: #8f857e;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.payment-card {
+    background: #fff;
+    border: 1px solid #e8e3df;
+    border-radius: 13px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.payment-header,
+.payment-total,
+.payment-deadline,
+.payment-product,
+.payment-schedule {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.payment-header {
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eee9e5;
+}
+
+.payment-label,
+.payment-total span,
+.payment-deadline span,
+.payment-schedule span {
+    color: #8f857e;
+    font-size: 13px;
+}
+
+.payment-total {
+    padding: 20px 0;
+}
+
+.payment-total strong {
+    font-size: 23px;
+}
+
+.payment-deadline {
+    background: #f8f5f2;
+    padding: 15px;
+    border-radius: 9px;
+    margin-bottom: 25px;
+}
+
+.payment-deadline strong {
+    color: #a66c52;
+    font-size: 20px;
+}
+
+.payment-card h2 {
+    font-size: 17px;
+    margin-bottom: 18px;
+}
+
+.payment-product {
+    padding: 13px 0;
+    border-bottom: 1px solid #eee9e5;
+    font-size: 13px;
+}
+
+.payment-product p {
+    color: #8f857e;
+    margin: 5px 0 0;
+}
+
+.payment-schedule {
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+.method-option {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 1px solid #e8e3df;
+    border-radius: 9px;
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+}
+
+.method-option input {
+    accent-color: #8f7565;
+}
+
+.method-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.method-option small {
+    color: #8f857e;
+}
+
+.btn-pay {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #756052;
+    color: white;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+.btn-pay:hover {
+    background: #5d4b40;
+}
+
+@media (max-width: 680px) {
+    .payment-page {
+        padding: 20px;
+    }
+
+    .payment-card {
+        padding: 18px;
+    }
+
+    .payment-total strong {
+        font-size: 19px;
+    }
+}

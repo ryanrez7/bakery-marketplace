@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Modules\User\Http\Controllers\UserDashboardController;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class DashboardRedirectController extends Controller
 {
-    public function __invoke(Request $request): RedirectResponse|View
+    public function __invoke(Request $request): RedirectResponse
     {
         $user = $request->user();
 
@@ -21,7 +19,7 @@ class DashboardRedirectController extends Controller
             return redirect()->route('outlet.dashboard');
         }
 
-        // konsumen biasa: halaman dashboard bawaan (bagian teman yang memegang konsumen)
-        return (new UserDashboardController)->index($request);
+        // konsumen biasa: arahkan ke dashboard user
+        return redirect()->route('user.dashboard');
     }
 }
