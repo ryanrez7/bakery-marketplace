@@ -267,4 +267,164 @@ class PaymentController extends Controller
                 );
         }
     }
+
+    public function checkStatus($id)
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            return response()->json([
+                'message' => 'Silakan login terlebih dahulu.'
+            ], 401);
+        }
+
+        $pesanan = DB::table('pesanan')
+            ->where('id', $id)
+            ->where('pelanggan_id', $user->id)
+            ->first();
+
+        if (!$pesanan) {
+            return response()->json([
+                'message' => 'Pesanan tidak ditemukan.'
+            ], 404);
+        }
+
+        $payment = DB::table('pembayaran')
+            ->where('pesanan_id', $pesanan->id)
+            ->first();
+
+        if (!$payment || !$payment->kode_pembayaran) {
+            return response()->json([
+                'message' => 'Data pembayaran tidak ditemukan.'
+            ], 404);
+        }
+
+        try {
+            // Konfigurasi Midtrans.
+            \Midtrans\Config::$serverKey = config('midtrans.server_key');
+            \Midtrans\Config::$isProduction =
+                (bool) config('midtrans.is_production', false);
+
+            // Minta status transaksi langsung ke Midtrans.
+            $midtrans = \Midtrans\Transaction::status(
+                $payment->kode_pembayaran
+            );
+
+            $transactionStatus = $midtrans->transaction_status ?? '';
+            $fraudStatus = $midtrans->fraud_status ?? '';
+
+            // Periksa nominal transaksi.
+            if (
+                (int) round((float) ($midtrans->gross_amount ?? 0))
+                !== (int) $pesanan->total_bayar
+            ) {
+                return response()->json([
+                    'message' => 'Nominal pembayaran tidak sesuai.'
+                ], 400);
+            }
+
+            // Tentukan status pembayaran.
+            if (
+                $transactionStatus === 'settlement' ||
+                (
+                    $transactionStatus === 'capture' &&
+                    $fraudStatus === 'accept'
+                )
+            ) {
+                $newStatus = 'paid';
+            } elseif ($transactionStatus === 'expire') {
+                $newStatus = 'expired';
+            } elseif (
+                $transactionStatus === 'cancel' ||
+                $transactionStatus === 'deny'
+            ) {
+                $newStatus = 'cancelled';
+            } elseif (
+                $transactionStatus === 'pending' ||
+                (
+                    $transactionStatus === 'capture' &&
+                    $fraudStatus === 'challenge'
+                )
+            ) {
+                $newStatus = 'pending';
+            } else {
+                return response()->json([
+                    'message' => 'Status transaksi belum dapat diproses.',
+                    'status' => $transactionStatus
+                ], 422);
+            }
+
+            DB::transaction(function () use (
+                $payment,
+                $pesanan,
+                $newStatus,
+                $midtrans
+            ) {
+                $currentPayment = DB::table('pembayaran')
+                    ->where('id', $payment->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                // Jangan menurunkan status pembayaran yang sudah lunas.
+                if ($currentPayment->status === 'paid') {
+                    $finalStatus = 'paid';
+                } else {
+                    $finalStatus = $newStatus;
+                }
+
+                DB::table('pembayaran')
+                    ->where('id', $payment->id)
+                    ->update([
+                        'status' => $finalStatus,
+                        'midtrans_transaction_id' =>
+                            $midtrans->transaction_id ?? null,
+                        'paid_at' => $finalStatus === 'paid'
+                            ? ($currentPayment->paid_at ?? now())
+                            : $currentPayment->paid_at,
+                        'updated_at' => now(),
+                    ]);
+
+                DB::table('pesanan')
+                    ->where('id', $pesanan->id)
+                    ->update([
+                        'status_pembayaran' => $finalStatus,
+                        'updated_at' => now(),
+                    ]);
+
+                // Buat voucher jika pembayaran sudah berhasil.
+                if ($finalStatus === 'paid') {
+                    $voucherExists = DB::table('voucher')
+                        ->where('pesanan_id', $pesanan->id)
+                        ->exists();
+
+                    if (!$voucherExists) {
+                        DB::table('voucher')->insert([
+                            'pesanan_id' => $pesanan->id,
+                            'kode_qr' => \Illuminate\Support\Str::random(48),
+                            'tgl_ambil' => $pesanan->tgl_ambil,
+                            'jam_ambil' => $pesanan->jam_ambil,
+                            'status' => 'active',
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                }
+            });
+
+            return response()->json([
+                'success' => true,
+                'status' => $newStatus,
+                'message' => $newStatus === 'paid'
+                    ? 'Pembayaran berhasil dikonfirmasi.'
+                    : 'Status pembayaran: ' . $newStatus,
+            ]);
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'message' => 'Gagal memeriksa status pembayaran.'
+            ], 500);
+        }
+    }
 }

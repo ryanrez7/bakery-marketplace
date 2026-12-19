@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Pembayaran - Bakery Marketplace</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -179,29 +180,62 @@
         </script>
 
         <script>
-            const payButton = document.getElementById('pay-button');
+            
+        const payButton = document.getElementById('pay-button');
 
-            payButton.addEventListener('click', function () {
-                snap.pay(@json($payment->snap_token), {
-                    onSuccess: function (result) {
-                        alert('Pembayaran berhasil dikirim. Status akan diperbarui.');
-                        window.location.reload();
-                    },
+        payButton.addEventListener('click', function () {
+            snap.pay(@json($payment->snap_token), {
+                onSuccess: async function (result) {
+                    try {
+                        const response = await fetch(
+                            @json(route('payment.check-status', $pesanan->id)),
+                            {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': @json(csrf_token())
+                                }
+                            }
+                        );
 
-                    onPending: function (result) {
-                        alert('Pembayaran masih menunggu konfirmasi.');
-                        window.location.reload();
-                    },
+                        const data = await response.json();
 
-                    onError: function (result) {
-                        alert('Terjadi kesalahan saat memproses pembayaran.');
-                    },
+                        if (!response.ok || !data.success) {
+                            alert(data.message || 'Pembayaran belum berhasil dikonfirmasi.');
+                            return;
+                        }
 
-                    onClose: function () {
-                        console.log('Halaman pembayaran ditutup.');
+                        if (data.status === 'paid') {
+                            alert('Pembayaran berhasil dikonfirmasi!');
+
+                            window.location.href = @json(route('orders.index'));
+                        } else {
+                            alert('Status pembayaran: ' + data.status);
+                            window.location.reload();
+                        }
+
+                    } catch (error) {
+                        console.error(error);
+                        alert('Gagal menghubungi server untuk memeriksa pembayaran.');
                     }
-                });
+                },
+
+                onPending: function (result) {
+                    alert('Pembayaran masih menunggu konfirmasi.');
+                    window.location.reload();
+                },
+
+                onError: function (result) {
+                    alert('Terjadi kesalahan saat memproses pembayaran.');
+                },
+
+                onClose: function () {
+                    console.log('Halaman pembayaran ditutup.');
+                }
             });
+        });
+
         </script>
 
         <script>

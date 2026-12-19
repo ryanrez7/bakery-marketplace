@@ -67,7 +67,7 @@
           <a href="{{ route('menus.show', $menu->id) }}" class="item">
 
             <img
-              src="{{ asset('images/menus/menu-' . (($menus->currentPage() - 1) * $menus->perPage() + $loop->iteration) . '.jpg') }}"
+              src="{{ asset('images/menus/' . $menu->gambar) }}"
               alt="{{ $menu->nama_produk }}"
               class="item-img"
             >

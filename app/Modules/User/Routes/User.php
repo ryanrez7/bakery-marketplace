@@ -9,6 +9,7 @@ use App\Modules\User\Http\Controllers\CheckoutController;
 use App\Modules\User\Http\Controllers\PaymentController;
 use App\Modules\User\Http\Controllers\OrderController;
 use App\Modules\User\Http\Controllers\ProfileController;
+use App\Modules\User\Http\Controllers\PaymentNotificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->group(function () {
@@ -24,12 +25,12 @@ Route::middleware('web')->group(function () {
         ->name('menus.show');
 
     // Stores
+    // Stores
     Route::get('/stores', [TokoController::class, 'index'])
         ->name('stores.index');
 
-    Route::get('/stores/{id}', function ($id) {
-        return 'Detail Toko ID: '.$id;
-    })->name('stores.show');
+    Route::get('/stores/{id}', [TokoController::class, 'show'])
+        ->name('stores.show');
 
     // Keranjang
     // halaman keranjang
@@ -65,6 +66,9 @@ Route::middleware('web')->group(function () {
     Route::post('/payment/{id}/simulate-success', [PaymentController::class, 'simulateSuccess'])
         ->name('payment.simulate');
 
+    Route::post('/payment/{id}/check-status', [PaymentController::class, 'checkStatus'])
+    ->name('payment.check-status');
+
     // Pesanan
     Route::get('/orders', [OrderController::class, 'index'])
         ->name('orders.index');
@@ -74,4 +78,7 @@ Route::middleware('web')->group(function () {
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::patch('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
     });
+
+    Route::post('/midtrans/notification', PaymentNotificationController::class)
+    ->name('midtrans.notification');
 });

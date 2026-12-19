@@ -1,0 +1,209 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+.store-detail {
+    width: calc(100% - 250px);
+    max-width: 1100px;
+    margin: 30px 0 30px 250px;
+    padding: 0 25px;
+}
+
+/* Profil toko */
+.store-profile {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 30px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+}
+
+.store-avatar {
+    width: 85px;
+    height: 85px;
+    min-width: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #ead8c8;
+    color: #76543d;
+    font-size: 35px;
+    font-weight: 600;
+}
+
+.store-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.store-information h1 {
+    margin: 0 0 8px;
+    color: #49372c;
+    font-size: 25px;
+}
+
+.store-address {
+    margin: 0;
+    color: #888;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.store-total {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.store-total span {
+    color: #956b4b;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.store-total p {
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+}
+
+/* Daftar menu */
+.store-menu-section {
+    margin-top: 35px;
+}
+
+.store-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.store-menu-header h2 {
+    margin: 0;
+    color: #49372c;
+    font-size: 21px;
+}
+
+.store-menu-header p {
+    color: #888;
+    font-size: 13px;
+}
+
+.store-menu-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.store-menu-card {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.store-menu-img {
+    width: 125px;
+    height: 125px;
+    min-width: 125px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #f3eee9;
+}
+
+.store-menu-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.store-menu-info h3 {
+    margin: 3px 0 6px;
+    color: #49372c;
+    font-size: 15px;
+}
+
+.store-menu-description {
+    margin: 0 0 10px;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.store-menu-price {
+    margin: 0 0 5px;
+    color: #956b4b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.store-menu-stock {
+    margin: 0;
+    color: #888;
+    font-size: 11px;
+}
+
+.store-empty {
+    grid-column: 1 / -1;
+    padding: 35px;
+    color: #888;
+    text-align: center;
+    background: #fff;
+    border-radius: 12px;
+}
+
+/* Tampilan HP */
+@media (max-width: 768px) {
+    .store-detail {
+    width: 100%;
+    margin: 20px 0;
+    padding: 0 15px;
+}
+
+    .store-profile {
+        padding: 20px;
+        gap: 15px;
+    }
+
+    .store-avatar {
+    width: 115px;
+    height: 115px;
+    min-width: 115px;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.store-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+    .store-information h1 {
+        font-size: 19px;
+    }
+
+    .store-menu-list {
+        grid-template-columns: 1fr;
+    }
+
+    .store-menu-img {
+        width: 100px;
+        height: 110px;
+        min-width: 100px;
+    }
+
+    
+}
