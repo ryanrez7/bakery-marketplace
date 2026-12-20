@@ -13,6 +13,11 @@ final class OutletServiceProvider extends ModuleServiceProvider
         return 'outlet';
     }
 
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/config/outlet.php', 'outlet');
+    }
+
     public function boot(): void
     {
         // Alias harus terdaftar sebelum rute dimuat oleh parent::boot().

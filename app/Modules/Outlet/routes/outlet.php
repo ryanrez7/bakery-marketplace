@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Outlet\Http\Livewire\OutletProfile;
 use App\Modules\Outlet\Http\Livewire\PayoutManager;
 use App\Modules\Outlet\Http\Livewire\ProductManager;
 use App\Modules\Outlet\Http\Livewire\QrRedemptionScanner;
@@ -20,5 +21,8 @@ PortalRoutes::outlet(function () {
 
         // Fitur 3: Keuangan & Payout
         Route::get('/payouts', PayoutManager::class)->name('payouts');
+
+        // Fitur 4: Profil Toko & Titik Pick-Up
+        Route::get('/profile', OutletProfile::class)->name('profile');
     });
 });
