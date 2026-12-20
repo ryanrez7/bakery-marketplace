@@ -2,12 +2,14 @@
 
 namespace App\Modules\Admin;
 
-use App\Modules\ModuleServiceProvider;
+use Illuminate\Support\ServiceProvider;
 
-final class AdminServiceProvider extends ModuleServiceProvider
+class AdminServiceProvider extends ServiceProvider
 {
-    protected function moduleAlias(): string
+    public function boot(): void
     {
-        return 'admin';
+        $this->loadViewsFrom(__DIR__.'/resources/views', 'admin');
+
+        $this->loadRoutesFrom(__DIR__.'/routes/admin.php');
     }
 }
