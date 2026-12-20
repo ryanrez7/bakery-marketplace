@@ -3,79 +3,93 @@
 namespace App\Modules\User\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\Menu;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
     public function index()
     {
         $cart = session()->get('cart', []);
+
         return view('user::cart', compact('cart'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'produk_id' => 'required|exists:produk,id',
+            'produk_id' => 'required|integer|exists:menu,id',
             'jumlah' => 'required|integer|min:1',
         ]);
 
-        $menu = Menu::with('toko')->findOrFail($request->produk_id); //mengambil data produk dan relasi
+        $menu = DB::table('menu')
+            ->join('toko', 'menu.toko_id', '=', 'toko.id')
+            ->where('menu.id', $request->produk_id)
+            ->select(
+                'menu.id',
+                'menu.toko_id',
+                'menu.nama_menu',
+                'menu.harga',
+                'menu.foto',
+                'menu.status',
+                'toko.nama_toko'
+            )
+            ->first();
+
+        if (!$menu || $menu->status !== 'Tersedia') {
+            return back()->with('error', 'Menu sedang tidak tersedia.');
+        }
+
         $qty = (int) $request->jumlah;
+        $cart = session()->get('cart', []);
 
-        // mengecek ketersediaan stok
-        if ($menu->stok <= 0) { //tdk bs ditambhkan
-            return back()->with('error', 'Stok produk sedang habis.');
-        }
-
-        if ($qty > $menu->stok) { //ditolak
-            return back()->with('error', 'Jumlah melebihi sisa stok (' . $menu->stok . ').');
-        }
-
-        $cart = session()->get('cart', []); //data yang sdh tersimpan
-
-        // memeriksa apaakh produk ada di kernjang, kalo ada jmlhny ditambh
         if (isset($cart[$menu->id])) {
-            $newQty = min($cart[$menu->id]['jumlah'] + $qty, (int) $menu->stok);
-            $cart[$menu->id]['jumlah'] = $newQty; //memastikan tdk melebihi stok
-        } else { // jika produk belum ada di keranjang
-            $cart[$menu->id] = [ //disimpan di array berupa identitas produk
+            $cart[$menu->id]['jumlah'] += $qty;
+        } else {
+            $cart[$menu->id] = [
                 'id' => $menu->id,
                 'toko_id' => $menu->toko_id,
-                'nama_produk' => $menu->nama_produk,
-                'nama_toko' => $menu->toko->nama_toko ?? null,
+                'nama_produk' => $menu->nama_menu,
+                'nama_toko' => $menu->nama_toko,
                 'harga' => (float) $menu->harga,
-                'stok' => (int) $menu->stok,
-                'image' => $menu->image ?? null,
+                'image' => $menu->foto,
                 'jumlah' => $qty,
             ];
         }
 
-        // menyimpan data keranjang ke session
         session()->put('cart', $cart);
 
-        //diarahkan ke halaman keranjang
-        return redirect()->route('cart.index')->with('success', 'Produk berhasil ditambahkan ke keranjang.');
+        return redirect()
+            ->route('cart.index')
+            ->with('success', 'Menu berhasil ditambahkan ke keranjang.');
     }
 
-    public function update(Request $request, $id) //mengubah jumlah produk di keranjang
+    public function update(Request $request, $id)
     {
+        $request->validate([
+            'action' => 'required|in:increase,decrease',
+        ]);
+
         $cart = session()->get('cart', []);
 
-        if (!isset($cart[$id])) { //memastikan produk ada di keranjang
+        if (!isset($cart[$id])) {
             return redirect()->route('cart.index');
         }
 
-        // menambah jumlah produk
         if ($request->action === 'increase') {
-            if ($cart[$id]['jumlah'] < $cart[$id]['stok']) {
-                $cart[$id]['jumlah']++;
-            } else {
+            $menu = DB::table('menu')
+                ->where('id', $id)
+                ->where('status', 'Tersedia')
+                ->exists();
 
-                return redirect()->route('cart.index')->with('error', 'Sudah mencapai batas stok produk.');
+            if (!$menu) {
+                return redirect()
+                    ->route('cart.index')
+                    ->with('error', 'Menu sudah tidak tersedia.');
             }
-        } elseif ($request->action === 'decrease') { //mwngurangi jumlah produk
+
+            $cart[$id]['jumlah']++;
+        } else {
             if ($cart[$id]['jumlah'] > 1) {
                 $cart[$id]['jumlah']--;
             } else {
@@ -92,12 +106,12 @@ class CartController extends Controller
     {
         $cart = session()->get('cart', []);
 
-        if (isset($cart[$id])) {
-            unset($cart[$id]);
-            session()->put('cart', $cart);
-        }
+        unset($cart[$id]);
 
-        return redirect()->route('cart.index')->with('success', 'Item dihapus dari keranjang.');
+        session()->put('cart', $cart);
+
+        return redirect()
+            ->route('cart.index')
+            ->with('success', 'Item dihapus dari keranjang.');
     }
 }
-// $item = array_sum(array_column($cart, 'jumlah'));

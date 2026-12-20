@@ -27,9 +27,8 @@ Route::middleware('web')->group(function () {
     Route::get('/stores', [TokoController::class, 'index'])
         ->name('stores.index');
 
-    Route::get('/stores/{id}', function ($id) {
-        return 'Detail Toko ID: '.$id;
-    })->name('stores.show');
+    Route::get('/stores/{id}', [TokoController::class, 'show'])
+        ->name('stores.show');
 
     // Keranjang
     // halaman keranjang

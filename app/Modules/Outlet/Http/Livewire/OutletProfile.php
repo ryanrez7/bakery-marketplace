@@ -3,6 +3,7 @@
 namespace App\Modules\Outlet\Http\Livewire;
 
 use App\Modules\Outlet\Models\Bakery;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -84,17 +85,50 @@ class OutletProfile extends Component
     {
         $this->validate();
 
-        Bakery::query()->findOrFail((int) auth()->user()->bakery_id)->update([
-            'name' => trim($this->name),
-            'phone' => trim($this->phone),
-            'address' => trim($this->address),
-            'pickup_notes' => $this->pickupNotes !== '' ? trim($this->pickupNotes) : null,
-            'latitude' => (float) $this->latitude,
-            'longitude' => (float) $this->longitude,
-            'bank_name' => trim($this->bankName),
-            'bank_account_number' => trim($this->bankAccountNumber),
-            'bank_account_name' => trim($this->bankAccountName),
-        ]);
+        $bakeryId = (int) auth()->user()->bakery_id;
+
+        DB::transaction(function () use ($bakeryId) {
+            $bakery = DB::table('bakeries')
+                ->where('id', $bakeryId)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$bakery) {
+                abort(404, 'Data Bakery tidak ditemukan.');
+            }
+
+            $nama = trim($this->name);
+            $telepon = trim($this->phone);
+            $alamat = trim($this->address);
+
+            // Simpan informasi pada data utama Outlet.
+            DB::table('bakeries')
+                ->where('id', $bakeryId)
+                ->update([
+                    'name' => $nama,
+                    'phone' => $telepon,
+                    'address' => $alamat,
+                    'pickup_notes' => $this->pickupNotes !== ''
+                        ? trim($this->pickupNotes)
+                        : null,
+                    'latitude' => (float) $this->latitude,
+                    'longitude' => (float) $this->longitude,
+                    'bank_name' => trim($this->bankName),
+                    'bank_account_number' => trim($this->bankAccountNumber),
+                    'bank_account_name' => trim($this->bankAccountName),
+                    'updated_at' => now(),
+                ]);
+
+            // Sinkronkan informasi toko yang ditampilkan oleh Admin dan User.
+            DB::table('toko')
+                ->where('bakery_id', $bakeryId)
+                ->update([
+                    'nama_toko' => $nama,
+                    'no_telepon' => $telepon,
+                    'alamat' => $alamat,
+                    'updated_at' => now(),
+                ]);
+        });
 
         $this->notice = 'Profil toko berhasil disimpan.';
     }

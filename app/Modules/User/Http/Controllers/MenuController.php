@@ -3,60 +3,139 @@
 namespace App\Modules\User\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\Menu;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MenuController extends Controller
 {
-    
+    private function availableMenus()
+    {
+        return DB::table('menu as m')
+            ->join('toko as t', 't.id', '=', 'm.toko_id')
+            ->join('bakeries as b', 'b.id', '=', 't.bakery_id')
+            ->join('products as p', function ($join) {
+                $join->on('p.menu_id', '=', 'm.id')
+                    ->on('p.bakery_id', '=', 'b.id');
+            })
+            ->where('m.status', 'Tersedia')
+            ->where('t.status', 'Aktif')
+            ->where('b.is_active', 1)
+            ->where('p.is_available', 1)
+            ->select(
+                'm.id',
+                'm.nama_menu',
+                'm.deskripsi',
+                'm.harga',
+                'm.foto',
+                'm.created_at',
+                't.id as toko_id',
+                't.nama_toko',
+                't.kategori',
+                't.alamat'
+            )
+            ->selectSub(function ($query) {
+                $query->from('detail_transaksi as d')
+                    ->join('transaksi as tr', 'tr.id', '=', 'd.transaksi_id')
+                    ->whereColumn('d.menu_id', 'm.id')
+                    ->where('tr.status', 'Diterima')
+                    ->selectRaw('COALESCE(SUM(d.jumlah), 0)');
+            }, 'total_terjual');
+    }
 
     public function index(Request $request)
     {
-        $search = $request->input('search');
+        $search = trim((string) $request->input('search', ''));
         $sort = $request->input('sort', 'terbaru');
+        $category = $request->input('kategori', '');
 
-        $menus = Menu::with('toko')
-            ->withSum([
-                'detailPesanan as total_terjual' => function ($query) {
-                    $query->whereHas('pesanan', function ($q) {
-                        $q->where('status_pembayaran', 'paid');
-                    });
-                }
-            ], 'jumlah')
-            ->when($search, function ($query, $search) {
+        $allowedSorts = [
+            'terbaru',
+            'terlama',
+            'terlaris',
+            'termahal',
+            'termurah',
+        ];
+
+        if (!in_array($sort, $allowedSorts, true)) {
+            $sort = 'terbaru';
+        }
+
+        $categories = DB::table('menu as m')
+            ->join('toko as t', 't.id', '=', 'm.toko_id')
+            ->join('bakeries as b', 'b.id', '=', 't.bakery_id')
+            ->join('products as p', function ($join) {
+                $join->on('p.menu_id', '=', 'm.id')
+                    ->on('p.bakery_id', '=', 'b.id');
+            })
+            ->where('m.status', 'Tersedia')
+            ->where('t.status', 'Aktif')
+            ->where('b.is_active', 1)
+            ->where('p.is_available', 1)
+            ->whereNotNull('t.kategori')
+            ->where('t.kategori', '<>', '')
+            ->distinct()
+            ->orderBy('t.kategori')
+            ->pluck('t.kategori');
+
+        $query = $this->availableMenus()
+            ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('nama_produk', 'like', "%{$search}%")
-                        ->orWhereHas('toko', function ($toko) use ($search) {
-                            $toko->where('nama_toko', 'like', "%{$search}%");
-                        });
+                    $q->where('m.nama_menu', 'like', "%{$search}%")
+                        ->orWhere('t.nama_toko', 'like', "%{$search}%")
+                        ->orWhere('m.deskripsi', 'like', "%{$search}%");
                 });
             })
-            ->when($sort === 'terbaru', function ($query) {
-                $query->orderBy('created_at', 'desc');
-            })
-            ->when($sort === 'terlama', function ($query) {
-                $query->orderBy('created_at', 'asc');
-            })
-            ->when($sort === 'terlaris', function ($query) {
-                $query->orderByDesc('total_terjual');
-            })
-            ->when($sort === 'termahal', function ($query) {
-                $query->orderBy('harga', 'desc');
-            })
-            ->when($sort === 'termurah', function ($query) {
-                $query->orderBy('harga', 'asc');
-            }) 
-            ->orderBy('id', 'desc')
-            ->paginate(10)
-            ->appends($request->query());
+            ->when($category !== '', function ($query) use ($category) {
+                $query->where('t.kategori', $category);
+            });
 
-        return view('user::menus', compact('menus', 'search', 'sort'));
+        switch ($sort) {
+            case 'terlama':
+                $query->orderBy('m.created_at');
+                break;
+
+            case 'terlaris':
+                $query->orderByDesc('total_terjual')
+                    ->orderByDesc('m.created_at');
+                break;
+
+            case 'termahal':
+                $query->orderByDesc('m.harga');
+                break;
+
+            case 'termurah':
+                $query->orderBy('m.harga');
+                break;
+
+            default:
+                $query->orderByDesc('m.created_at');
+                break;
+        }
+
+        $menus = $query
+            ->orderByDesc('m.id')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('user::menus', compact(
+            'menus',
+            'search',
+            'sort',
+            'categories',
+            'category'
+        ));
     }
 
-   public function show($id)
-   {
-    $menu = Menu::with('toko')->findOrFail($id);
+    public function show($id)
+    {
+        $menu = $this->availableMenus()
+            ->where('m.id', $id)
+            ->first();
 
-    return view('user::menu-detail', compact('menu'));
-   }
+        if (!$menu) {
+            abort(404, 'Produk tidak ditemukan atau sedang tidak tersedia.');
+        }
+
+        return view('user::menu-detail', compact('menu'));
+    }
 }

@@ -10,38 +10,44 @@ class UserDashboardController extends Controller
 {
     public function index(Request $request)
     {
-        // 1. Ambil data produk (sesuaikan kolom dengan ERD: nama_produk, harga, gambar)
-        $query = DB::table('produk')
-            ->join('toko', 'produk.toko_id', '=', 'toko.id')
+        $query = DB::table('menu')
+            ->join('toko', 'menu.toko_id', '=', 'toko.id')
+            ->where('menu.status', 'Tersedia')
             ->select(
-                'produk.id',
-                'produk.nama_produk as name',
-                'produk.harga as price',
-                'produk.gambar as image',
+                'menu.id',
+                'menu.nama_menu as name',
+                'menu.harga as price',
+                'menu.foto as image',
                 'toko.nama_toko as store_name'
             );
 
-        // Fitur search kalau dicari lewat form search bar
-        if ($request->has('search') && $request->search != '') {
+        // Pencarian nama menu atau nama toko.
+        if ($request->filled('search')) {
             $keyword = $request->search;
-            $query->where('produk.nama_produk', 'like', "%{$keyword}%")
-                ->orWhere('toko.nama_toko', 'like', "%{$keyword}%");
+
+            $query->where(function ($q) use ($keyword) {
+                $q->where('menu.nama_menu', 'like', "%{$keyword}%")
+                    ->orWhere('toko.nama_toko', 'like', "%{$keyword}%");
+            });
         }
 
-        $menus = $query->limit(4)->get();
+        $menus = $query
+            ->orderByDesc('menu.created_at')
+            ->limit(4)
+            ->get();
 
-        // Ubah format properti store agar cocok dengan blade ($menu->store->name)
         foreach ($menus as $menu) {
-            $menu->store = (object) ['name' => $menu->store_name];
+            $menu->store = (object) [
+                'name' => $menu->store_name,
+            ];
         }
 
-        // 2. Ambil data toko untuk bagian bawah dashboard
         $stores = DB::table('toko')
+            ->where('status', 'Aktif')
             ->select('id', 'nama_toko as name')
             ->limit(4)
             ->get();
 
-        // 3. Kirim kedua variabel ke view dashboard
         return view('user::dashboard', compact('menus', 'stores'));
     }
 }

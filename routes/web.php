@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\DashboardRedirectController;
+use App\Http\Controllers\PublicHomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', PublicHomeController::class)->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', DashboardRedirectController::class)->name('dashboard');
+    Route::get('/dashboard', DashboardRedirectController::class)
+        ->name('dashboard');
 });
 
 require __DIR__.'/settings.php';

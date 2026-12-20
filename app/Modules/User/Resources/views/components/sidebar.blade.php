@@ -1,3 +1,4 @@
+```blade
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
         <h2>Bakery Marketplace</h2>
@@ -35,6 +36,15 @@
                     Profil
                 </a>
             </li>
+            <li>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="logout-menu">
+                        Keluar
+                    </button>
+                </form>
+            </li>
         </ul>
     </nav>
 </aside>
+```

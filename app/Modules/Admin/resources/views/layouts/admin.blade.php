@@ -6,7 +6,7 @@
     <title>@yield('title', 'Admin') - Bakery Marketplace</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen bg-white text-[#473522]">
+<body class="flex min-h-screen bg-[#faf7f1] text-[#473522]">
 
     <aside class="w-64 shrink-0 bg-[#473522] p-4 text-[#d9d9d9]">
         <div class="mb-8 text-lg font-medium">Bakery Marketplace
@@ -17,7 +17,7 @@
             $menu = [
                 ['Dashboard', '/admin/dashboard', 'admin/dashboard*'],
                 ['Data Mitra', '/admin/mitra', 'admin/mitra*'],
-                ['Payout', '/admin/payout', 'admin/payout*'],
+                ['Payouts', '/admin/payouts', 'admin/payouts*'],
                 ['Komisi Platform', '/admin/komisi', 'admin/komisi*'],
                 ['Profil', '/admin/profile', 'admin/profile*'],
             ];
@@ -76,7 +76,7 @@
             </div>
         </header>
 
-        <main class="p-6">@yield('content')</main>
+        <main class="p-6 md:p-8">@yield('content')</main>
     </div>
     <style>
     #modal-logout::backdrop {

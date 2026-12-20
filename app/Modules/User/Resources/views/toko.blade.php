@@ -46,11 +46,11 @@
               </h2>
 
               <p class="item-stock">
-                Tersedia {{ $toko->menus_count }} menu
+                Tersedia {{ $toko->jumlah_menu }} menu
               </p>
 
               <p class="item-address">
-                {{ $toko->alamat }}{{ $toko->kecamatan ? ', ' . $toko->kecamatan : '' }}
+                {{ $toko->alamat }}{{ '' ? ', ' . '' : '' }}
               </p>
 
             </div>

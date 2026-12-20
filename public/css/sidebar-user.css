@@ -64,6 +64,31 @@
   background: rgba(255, 255, 255, 0.35);
 }
 
+/* ===== Tombol Logout ===== */
+.sidebar-menu li form {
+  margin: 0;
+}
+
+.sidebar-menu button.logout-menu {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  margin-left: -12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: "Poppins", sans-serif;
+  font-size: 15px;
+  color: var(--text-dark);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.sidebar-menu button.logout-menu:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
 /* Mobile: sidebar jadi bar atas */
 @media (max-width: 800px) {
   .sidebar {
@@ -90,5 +115,92 @@
     padding: 8px 14px;
     font-size: 14px;
     border-radius: 999px;
+  }
+
+  .sidebar-menu button.logout-menu {
+    width: auto;
+    margin-left: 0;
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 999px;
+  }
+
+  /* ===== Tombol Logout Sidebar ===== */
+.sidebar-footer {
+  margin-top: 12px;
+}
+
+.sidebar-footer form {
+  margin: 0;
+}
+
+.sidebar-footer button.logout {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  margin-left: -12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dark);
+  font-family: "Poppins", sans-serif;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.sidebar-footer button.logout:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Tampilan mobile */
+@media (max-width: 800px) {
+  .sidebar-footer {
+    margin-top: 8px;
+  }
+
+  .sidebar-footer form {
+    display: flex;
+    justify-content: center;
+  }
+
+  .sidebar-footer button.logout {
+    width: auto;
+    margin-left: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+  }
+}
+
+.sidebar-menu .logout-menu {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    margin-left: -12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-dark);
+    font-family: "Poppins", sans-serif;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.sidebar-menu .logout-menu:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+@media (max-width: 800px) {
+    .sidebar-menu .logout-menu {
+        width: auto;
+        margin-left: 0;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 14px;
+    }
   }
 }

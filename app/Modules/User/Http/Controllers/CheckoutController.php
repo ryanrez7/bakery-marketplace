@@ -10,9 +10,76 @@ use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
+    /**
+     * Ambil data menu beserta relasi toko, bakery, dan produk Outlet.
+     */
+    private function getMenuRows(array $ids, bool $lock = false)
+    {
+        $query = DB::table('menu as m')
+            ->join('toko as t', 't.id', '=', 'm.toko_id')
+            ->leftJoin('bakeries as b', 'b.id', '=', 't.bakery_id')
+            ->leftJoin('products as p', 'p.menu_id', '=', 'm.id')
+            ->whereIn('m.id', $ids)
+            ->select(
+                'm.id',
+                'm.toko_id',
+                'm.nama_menu',
+                'm.harga',
+                'm.foto',
+                'm.status',
+                't.nama_toko',
+                't.bakery_id as toko_bakery_id',
+                'b.is_active as bakery_active',
+                'p.id as product_id',
+                'p.bakery_id as product_bakery_id',
+                'p.is_available'
+            );
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        return $query->get()->keyBy('id');
+    }
+
+    /**
+     * Pastikan menu siap dibeli dan dapat diterbitkan menjadi voucher.
+     */
+    private function validatePurchasableMenu($menu): void
+    {
+        if ($menu->status !== 'Tersedia') {
+            throw new \Exception(
+                "Menu {$menu->nama_menu} sedang tidak tersedia."
+            );
+        }
+
+        if (
+            !$menu->toko_bakery_id ||
+            (int) $menu->bakery_active !== 1
+        ) {
+            throw new \Exception(
+                "Outlet untuk menu {$menu->nama_menu} belum aktif atau belum terhubung."
+            );
+        }
+
+        if (
+            !$menu->product_id ||
+            (int) $menu->product_bakery_id !== (int) $menu->toko_bakery_id ||
+            !(bool) $menu->is_available
+        ) {
+            throw new \Exception(
+                "Produk Outlet untuk menu {$menu->nama_menu} belum siap. Periksa sinkronisasi produk Outlet."
+            );
+        }
+    }
+
     public function index(Request $request)
     {
-        $cart = session()->get('cart', []);
+        $user = Auth::user();
+
+        if (!$user) {
+            return redirect()->route('login');
+        }
 
         $request->validate([
             'produk_dipilih' => 'required|array|min:1',
@@ -22,56 +89,103 @@ class CheckoutController extends Controller
             'produk_dipilih.min' => 'Pilih minimal satu produk.',
         ]);
 
-        $selectedIds = $request->produk_dipilih;
-        $items = [];
+        $cart = session()->get('cart', []);
 
-        foreach ($selectedIds as $id) {
-            if (!isset($cart[$id])) {
-                return redirect()->route('cart.index')
-                    ->with('error', 'Produk tidak ditemukan di keranjang.');
+        $selectedIds = collect($request->produk_dipilih)
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        try {
+            $items = [];
+
+            foreach ($selectedIds as $id) {
+                if (!isset($cart[$id])) {
+                    throw new \Exception(
+                        'Ada menu yang tidak ditemukan di keranjang.'
+                    );
+                }
             }
 
-            $items[$id] = $cart[$id];
+            $menus = $this->getMenuRows($selectedIds);
+
+            if ($menus->count() !== count($selectedIds)) {
+                throw new \Exception(
+                    'Ada menu yang sudah tidak tersedia.'
+                );
+            }
+
+            $tokoIds = [];
+
+            foreach ($selectedIds as $id) {
+                $menu = $menus->get($id);
+
+                $this->validatePurchasableMenu($menu);
+
+                $jumlah = (int) ($cart[$id]['jumlah'] ?? 0);
+
+                if ($jumlah < 1) {
+                    throw new \Exception(
+                        'Jumlah menu tidak valid.'
+                    );
+                }
+
+                $harga = (int) round((float) $menu->harga);
+
+                if ($harga < 1) {
+                    throw new \Exception(
+                        'Harga menu tidak valid.'
+                    );
+                }
+
+                $tokoIds[] = (int) $menu->toko_id;
+
+                $items[$id] = [
+                    'id' => (int) $menu->id,
+                    'toko_id' => (int) $menu->toko_id,
+                    'nama_produk' => $menu->nama_menu,
+                    'nama_toko' => $menu->nama_toko,
+                    'harga' => $harga,
+                    'image' => $menu->foto,
+                    'jumlah' => $jumlah,
+                ];
+            }
+
+            if (count(array_unique($tokoIds)) !== 1) {
+                throw new \Exception(
+                    'Produk yang dipilih harus berasal dari toko yang sama.'
+                );
+            }
+
+            $total = 0;
+
+            foreach ($items as $item) {
+                $total += $item['harga'] * $item['jumlah'];
+            }
+
+            session()->put('checkout_items', $items);
+            session()->put('checkout_toko_id', reset($tokoIds));
+
+            $namaPenerima = $user->name ?? '';
+            $noHpPenerima = $user->no_hp ?? '';
+
+            return view('user::checkout', compact(
+                'items',
+                'total',
+                'namaPenerima',
+                'noHpPenerima'
+            ));
+
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('cart.index')
+                ->with('error', $e->getMessage());
         }
-
-        $tokoIds = array_unique(
-            array_column($items, 'toko_id')
-        );
-
-        if (count($tokoIds) > 1) {
-            return redirect()->route('cart.index')
-                ->with('error', 'Produk yang dipilih harus berasal dari toko yang sama.');
-        }
-
-        $total = 0;
-
-        foreach ($items as $item) {
-            $total += $item['harga'] * $item['jumlah'];
-        }
-
-        $user = Auth::user();
-
-        if (!$user) {
-            return redirect()->route('login');
-        }
-
-        session()->put('checkout_items', $items);
-        session()->put('checkout_toko_id', reset($tokoIds));
-
-        $namaPenerima = $user->name ?? '';
-        $noHpPenerima = $user->no_hp ?? '';
-
-        return view('user::checkout', compact(
-            'items',
-            'total',
-            'namaPenerima',
-            'noHpPenerima'
-        ));
     }
 
     public function store(Request $request)
     {
-        // Validasi data checkout
         $request->validate([
             'nama_penerima' => 'required|string|max:100',
             'no_hp_penerima' => 'required|string|max:20',
@@ -79,11 +193,11 @@ class CheckoutController extends Controller
             'jam_ambil' => 'required|date_format:H:i',
         ]);
 
-        // Ambil produk checkout dari session
         $items = session()->get('checkout_items', []);
 
         if (empty($items)) {
-            return redirect()->route('cart.index')
+            return redirect()
+                ->route('cart.index')
                 ->with('error', 'Data checkout tidak ditemukan.');
         }
 
@@ -94,96 +208,127 @@ class CheckoutController extends Controller
         }
 
         try {
-            $pesananId = DB::transaction(function () use ($items, $request, $user) {
+            $transaksiId = DB::transaction(function () use (
+                $items,
+                $request,
+                $user
+            ) {
+                $menuIds = array_map('intval', array_keys($items));
 
-                $produkIds = array_keys($items);
+                $menus = $this->getMenuRows($menuIds, true);
 
-                // Ambil data produk terbaru dari database
-                $produks = DB::table('produk')
-                    ->whereIn('id', $produkIds)
-                    ->lockForUpdate()
-                    ->get()
-                    ->keyBy('id');
-
-                if ($produks->count() !== count($items)) {
-                    throw new \Exception('Ada produk yang sudah tidak tersedia.');
+                if ($menus->count() !== count($items)) {
+                    throw new \Exception(
+                        'Ada menu yang sudah tidak tersedia.'
+                    );
                 }
 
-                $tokoIds = $produks->pluck('toko_id')
-                    ->unique()
-                    ->values();
-
-                // Pastikan produk berasal dari satu toko
-                if ($tokoIds->count() !== 1) {
-                    throw new \Exception('Produk harus berasal dari toko yang sama.');
-                }
-
-                $tokoId = $tokoIds->first();
-
-                // Hitung total berdasarkan harga database terbaru
+                $tokoIds = [];
                 $total = 0;
+                $detailItems = [];
 
                 foreach ($items as $id => $item) {
-                    $produk = $produks->get($id);
+                    $id = (int) $id;
+                    $menu = $menus->get($id);
 
-                    if ($produk->stok < $item['jumlah']) {
+                    if (!$menu) {
                         throw new \Exception(
-                            'Stok produk ' . $produk->nama_produk . ' tidak mencukupi.'
+                            'Menu tidak ditemukan.'
                         );
                     }
 
-                    $total += $produk->harga * $item['jumlah'];
+                    $this->validatePurchasableMenu($menu);
+
+                    $jumlah = (int) ($item['jumlah'] ?? 0);
+                    $harga = (int) round((float) $menu->harga);
+
+                    if ($jumlah < 1 || $harga < 1) {
+                        throw new \Exception(
+                            'Jumlah atau harga menu tidak valid.'
+                        );
+                    }
+
+                    $subtotal = $harga * $jumlah;
+
+                    $total += $subtotal;
+                    $tokoIds[] = (int) $menu->toko_id;
+
+                    $detailItems[] = [
+                        'menu_id' => $menu->id,
+                        'jumlah' => $jumlah,
+                        'harga' => $harga,
+                        'subtotal' => $subtotal,
+                    ];
                 }
 
-                // Buat kode transaksi unik
+                $tokoIds = array_unique($tokoIds);
+
+                if (count($tokoIds) !== 1) {
+                    throw new \Exception(
+                        'Produk yang dipilih harus berasal dari toko yang sama.'
+                    );
+                }
+
+                if ($total < 1) {
+                    throw new \Exception(
+                        'Total transaksi tidak valid.'
+                    );
+                }
+
                 do {
                     $kodeTransaksi = 'BM-' . now()->format('Ymd')
                         . '-' . Str::upper(Str::random(8));
                 } while (
-                    DB::table('pesanan')
+                    DB::table('transaksi')
                         ->where('kode_transaksi', $kodeTransaksi)
                         ->exists()
                 );
 
-                // Simpan pesanan
-                $pesananId = DB::table('pesanan')->insertGetId([
+                $transaksiId = DB::table('transaksi')->insertGetId([
+                    'toko_id' => reset($tokoIds),
+                    'user_id' => $user->id,
                     'kode_transaksi' => $kodeTransaksi,
-                    'pelanggan_id' => $user->id,
-                    'toko_id' => $tokoId,
+                    'total_harga' => $total,
+                    'komisi' => 0,
+                    'status' => 'Menunggu',
+                    'tanggal_transaksi' => now(),
+                    'nama_penerima' => $request->nama_penerima,
+                    'no_hp_penerima' => $request->no_hp_penerima,
                     'tgl_ambil' => $request->tgl_ambil,
                     'jam_ambil' => $request->jam_ambil,
-                    'total_bayar' => $total,
-                    'status_pembayaran' => 'pending',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
 
-                // Simpan detail pesanan
-                foreach ($items as $id => $item) {
-                    $produk = $produks->get($id);
-
-                    DB::table('detail_pesanan')->insert([
-                        'pesanan_id' => $pesananId,
-                        'produk_id' => $produk->id,
-                        'jumlah' => $item['jumlah'],
-                        'harga_satuan' => $produk->harga,
-                        'catatan' => null,
+                foreach ($detailItems as $detail) {
+                    DB::table('detail_transaksi')->insert([
+                        'transaksi_id' => $transaksiId,
+                        'menu_id' => $detail['menu_id'],
+                        'jumlah' => $detail['jumlah'],
+                        'harga' => $detail['harga'],
+                        'subtotal' => $detail['subtotal'],
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
                 }
 
-                return $pesananId;
+                return $transaksiId;
             });
 
-            // Simpan ID pesanan untuk proses pembayaran berikutnya
-            session()->put('checkout_pesanan_id', $pesananId);
+            session()->put('checkout_transaksi_id', $transaksiId);
 
-            return redirect()->route('payment.show', $pesananId);
+            return redirect()->route(
+                'payment.show',
+                $transaksiId
+            );
 
-        } catch (\Exception $e) {
-            return redirect()->route('cart.index')
-                ->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()
+                ->route('cart.index')
+                ->with('error', $e->getMessage())
+                ->withInput();
         }
     }
 }
